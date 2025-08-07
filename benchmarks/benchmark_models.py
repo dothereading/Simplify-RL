@@ -62,10 +62,10 @@ async def main():
         cluster_name=CLUSTER_NAME, env_path=".env", gpu="H100"
     )
     models = [
-        gpt_4o,
+        # gpt_4o,
         gpt_4_1,
-        gemini_2_5_pro,
-        sonnet_4,
+        # gemini_2_5_pro,
+        # sonnet_4,
     ]
     for model in models:
         await model.register(backend)

@@ -11,7 +11,7 @@ load_dotenv()
 
 AGENT_NAME = "agent-001"
 PROJECT_NAME = "simplify"
-CLUSTER_NAME = "simplify-art"
+CLUSTER_NAME = "simplify-rl"
 
 
 async def main():

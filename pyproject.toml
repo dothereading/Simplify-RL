@@ -5,8 +5,10 @@ description = "Document Summarizer Agent"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "datasets>=4.0.0",
     "openpipe>=4.50.0",
-    "openpipe-art>=0.3.6",
+    "openpipe-art[skypilot]>=0.4.5",
+    "py-readability-metrics>=1.4.5",
     "torch==2.2.2",
 ]
 
@@ -30,7 +32,6 @@ dev = [
     "semver>=3.0.4",
     "python-dotenv>=1.1.0",
     "openai>=1.74.0",
-    "skypilot[aws,cudo,do,fluidstack,gcp,lambda,paperspace,runpod]>=0.8.0",
     "black>=25.1.0",
     "ipykernel>=6.29.5",
     "ipywidgets>=8.1.5",

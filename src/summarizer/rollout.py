@@ -6,6 +6,8 @@ from pydantic import BaseModel
 import time
 import os
 
+
+from readability import Readability
 from summarizer.get_judge_completion import get_judge_completion
 from summarizer.load_documents import Document
 
@@ -45,7 +47,7 @@ You are a specialized AI assistant that generates language appropriate summaries
         },
     )
 
-    summarize_prompt = f"""You are a specialized AI assistant that generates informative summaries for documents aimed at B1 level English language students. Length should be between 4-6 paragraphs.
+    summarize_prompt = f"""You are a specialized AI assistant that generates informative summaries for documents aimed at B1 level English language students. 
 
 Here is a document: {scenario.doc.document_text}
 
@@ -114,9 +116,7 @@ Generate a summary that conveys all relevant information and is understandable t
         trajectory.metrics["percent"] - trajectory.metrics["percent_full"]
     )
     trajectory.metrics["word_count"] = len(summary.split())
-    trajectory.metrics["avg_sentence_len"] = (
-        trajectory.metrics["word_count"] / max(1, summary.count(".") + summary.count("!"))
-    ) #todo: improve this metric
+    trajectory.metrics["FK_grade_level"] = Readability(summary).flesch_kinkaid().grade_level
     trajectory.metrics["len"] = len(summary)
     trajectory.reward = total_score
 
@@ -135,7 +135,7 @@ Generate a summary that conveys all relevant information and is understandable t
                         "percent_full": trajectory.metrics["percent_full"],
                         "percent_diff": trajectory.metrics["percent_diff"],
                         "word_count": trajectory.metrics["word_count"],
-                        "avg_sentence_len": trajectory.metrics["avg_sentence_len"],
+                        "FK_grade_level": trajectory.metrics["FK_grade_level"],
                         "len": trajectory.metrics["len"],
                     },
                 },
