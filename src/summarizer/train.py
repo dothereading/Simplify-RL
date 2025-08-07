@@ -9,9 +9,9 @@ from summarizer.load_documents import load_documents
 
 load_dotenv()
 
-AGENT_NAME = "agent-002"
-PROJECT_NAME = "summarize"
-CLUSTER_NAME = "summarize-art"
+AGENT_NAME = "agent-001"
+PROJECT_NAME = "simplify"
+CLUSTER_NAME = "simplify-art"
 
 
 async def main():
@@ -26,7 +26,7 @@ async def main():
     model = art.TrainableModel(
         name=AGENT_NAME,
         project=PROJECT_NAME,
-        base_model="Qwen/Qwen2.5-3B-Instruct",
+        base_model="Qwen/Qwen3-4B",
     )
     await backend._experimental_pull_from_s3(model)
     await model.register(backend)
