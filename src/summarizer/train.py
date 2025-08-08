@@ -26,7 +26,7 @@ async def main():
     model = art.TrainableModel(
         name=AGENT_NAME,
         project=PROJECT_NAME,
-        base_model="Qwen/Qwen3-4B",
+        base_model="Qwen/Qwen2.5-3B-Instruct",
     )
     await backend._experimental_pull_from_s3(model)
     await model.register(backend)
