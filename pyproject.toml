@@ -5,10 +5,8 @@ description = "Document Summarizer Agent"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
-    "datasets>=4.0.0",
     "openpipe>=4.50.0",
     "openpipe-art[skypilot] @ git+https://github.com/OpenPipe/Art.git",
-    "py-readability-metrics>=1.4.5",
 ]
 
 [build-system]
