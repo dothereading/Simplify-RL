@@ -72,39 +72,80 @@ Generate a summary that conveys all relevant information in a concise manner."""
 
     for question in scenario.doc.questions:
         total_questions += 1
+
+        # Build shuffled MC options with an added "E. Not enough information"
+        base_choices = list(question.choices)
+        options = [(text, idx == question.correct_index) for idx, text in enumerate(base_choices)]
+        options.append(("Not enough information", False))
+
+        # Use a fresh RNG so we don't inherit any global seed
+        rng = random.Random()
+        rng.shuffle(options)
+        letters = ["A", "B", "C", "D", "E"]
+
+        def render_options(opts):
+            return "\n".join(f"{letters[i]}. {t}" for i, (t, _) in enumerate(opts))
+
+        # Determine the correct letter after shuffle
+        correct_letter = None
+        for i, (_, is_correct) in enumerate(options):
+            if is_correct:
+                correct_letter = letters[i]
+                break
+
+        # Ask using summary (if allowed)
         if not regex.search(r"\p{Han}", summary) and len(summary) <= 3000:
-            prompt = f"Here is a document: {summary}\n\nAnswer this question to the best of your ability in one sentence, if the document does not contain the answer, just state so: {question.q}"
+            prompt = (
+                f"Here is a document summary: {summary}\n\n"
+                f"Answer the multiple-choice question by replying with exactly one letter (A, B, C, or D, or E). Do not include any other text.\n"
+                f"Question: {question.q}\n"
+                f"Choices:\n{render_options(options)}\n"
+                f"Your answer (one letter only):"
+            )
             response = await get_judge_completion(prompt)
+            # Extract first letter A-E
+            m = regex.search(r"[A-E]", (response or "").upper())
+            pred_letter = m.group(0) if m else ""
+            score = 1 if pred_letter == correct_letter else 0
+            total_score += score
 
-            judge_prompt = f"Here is a document: {scenario.doc.document_text}\n\nHere is a question: {question.q}\n\nHere is a generated answer: {response}\n\nHere is the golden answer: {question.a}\n\nIf the answers mostly match return a 1, if they do not match return a 0. Do not return any other text."
+        # Ask using full document (reshuffle independently)
+        options_full = list(options)
+        rng_full = random.Random()
+        rng_full.shuffle(options_full)
+        correct_letter_full = None
+        for i, (_, is_correct) in enumerate(options_full):
+            if is_correct:
+                correct_letter_full = letters[i]
+                break
 
-            score = await get_judge_completion(judge_prompt)
-            try:
-                total_score += int(score)
-            except:
-                pass
-
-        prompt_full = f"Here is a document: {scenario.doc.document_text}\n\nAnswer this question to the best of your ability in one sentence, if the document does not contain the answer, just state so: {question.q}"
+        prompt_full = (
+            f"Here is a document: {scenario.doc.document_text}\n\n"
+            f"Answer the multiple-choice question by replying with exactly one letter (A, B, C, or D, or E). Do not include any other text.\n"
+            f"Question: {question.q}\n"
+            f"Choices:\n{render_options(options_full)}\n"
+            f"Your answer (one letter only):"
+        )
         response_full = await get_judge_completion(prompt_full)
-
-        judge_prompt_full = f"Here is a document: {scenario.doc.document_text}\n\nHere is a question: {question.q}\n\nHere is a generated answer: {response_full}\n\nHere is the golden answer: {question.a}\n\nIf the answers mostly match return a 1, if they do not match return a 0. Do not return any other text."
-
-        score_full = await get_judge_completion(judge_prompt_full)
-        try:
-            total_score_full += int(score_full)
-        except:
-            pass
+        m_full = regex.search(r"[A-E]", (response_full or "").upper())
+        pred_letter_full = m_full.group(0) if m_full else ""
+        score_full = 1 if pred_letter_full == correct_letter_full else 0
+        total_score_full += score_full
 
         if not regex.search(r"\p{Han}", summary) and len(summary) <= 3000:
             if random.random() < 0.05:
                 print("Answers:")
                 print(summary)
                 print("question", question.q)
-                print("golden:", question.a)
+                print("choices:")
+                for i, (t, _) in enumerate(options):
+                    print(f"  {letters[i]}. {t}")
+                print("golden letter:", correct_letter)
                 print("generated:", response)
                 print("score:", score)
                 print("score-full:", score_full)
                 print("generated-full:", response_full)
+                print("golden letter (full):", correct_letter_full)
                 print("\n\n\n\n\n")
 
     trajectory.metrics["percent"] = total_score / total_questions

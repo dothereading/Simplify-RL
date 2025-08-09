@@ -5,8 +5,10 @@ description = "Document Summarizer Agent"
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "datasets>=4.0.0",
     "openpipe>=4.50.0",
     "openpipe-art>=0.3.6",
+    "torch==2.2.2",
 ]
 
 [build-system]
