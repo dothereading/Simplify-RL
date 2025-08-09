@@ -6,6 +6,7 @@ from art.skypilot import SkyPilotBackend
 
 from summarizer import rollout, SummarizerScenario
 from summarizer.load_documents import load_documents
+from summarizer.simplify_eval import judge_difficulty
 
 load_dotenv()
 
@@ -82,6 +83,9 @@ async def main():
                         for document in train_documents[batch_start_idx:batch_end_idx]
                     ),
                     pbar_desc=f"gather train (epoch {epoch + 1}, batch {batch + 1})",
+                    after_each=lambda group: judge_difficulty(
+                        group, "openai/o3"
+                    ),
                 ),
             )
 
