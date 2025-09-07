@@ -7,7 +7,7 @@ requires-python = ">=3.12"
 dependencies = [
     "datasets>=4.0.0",
     "openpipe>=4.50.0",
-    "openpipe-art>=0.3.6",
+    "openpipe-art[skypilot] @ git+https://github.com/OpenPipe/Art.git@fix-skypilot",
     "torch==2.2.2",
 ]
 
